@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi CAT Seleksi Pendamping Lokal Desa (PLD) 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+  <style>
+    :root {
+      --primary: #0f5132;
+      --primary-dark: #0a3622;
+      --primary-light: #d1e7dd;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --success: #16a34a;
+      --success-light: #dcfce7;
+      --info: #0284c7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 14px 24px;
+      box-shadow: 0 4px 12px rgba(15, 81, 50, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+    .brand h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .brand p {
+      font-size: 0.78rem;
+      opacity: 0.88;
+    }
+    .timer-box {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .timer-box.active { display: flex; }
+    .timer-digits {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+    }
+    .timer-box.warning {
+      background: var(--danger);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.78; }
+    }
+
+    /* Cards & Buttons */
+    .card {
+      background: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      padding: 24px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-warning { background: var(--accent); color: #fff; }
+    .btn-warning:hover:not(:disabled) { background: #b45309; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; }
+
+    /* Start / Briefing Screen */
+    .briefing-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      margin-top: 12px;
+    }
+    @media (max-width: 860px) {
+      .briefing-grid { grid-template-columns: 1fr; }
+    }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.9rem;
+    }
+    .spec-table th, .spec-table td {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+    .spec-table th { background: #f8fafc; font-weight: 700; width: 36%; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 81, 50, 0.12);
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      margin: 10px 0;
+      cursor: pointer;
+    }
+
+    /* Exam Layout */
+    .exam-screen { display: none; }
+    .exam-screen.active { display: block; }
+    .exam-layout {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .exam-layout { grid-template-columns: 1fr; }
+    }
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .cat-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+    .q-text {
+      font-size: 1.04rem;
+      line-height: 1.7;
+      margin-bottom: 20px;
+      color: #1e293b;
+    }
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      background: #fff;
+    }
+    .option-item:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+    .option-item.selected {
+      border-color: var(--primary);
+      background: #f0fdf4;
+      box-shadow: 0 0 0 2px rgba(15, 81, 50, 0.12);
+    }
+    .opt-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.88rem;
+    }
+    .option-item.selected .opt-letter {
+      background: var(--primary);
+      color: #fff;
+    }
+    .q-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Navigation Grid */
+    .nav-panel { position: sticky; top: 82px; }
+    .stats-mini {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .stat-box {
+      padding: 8px 6px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+    .stat-box strong { display: block; font-size: 1.05rem; }
+    .stat-box span { font-size: 0.72rem; color: var(--muted); }
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      max-height: 370px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    @media (max-width: 960px) {
+      .num-grid { grid-template-columns: repeat(10, 1fr); max-height: 220px; }
+    }
+    .num-btn {
+      aspect-ratio: 1;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #334155;
+    }
+    .num-btn.answered { background: var(--success); color: #fff; border-color: var(--success); }
+    .num-btn.doubt { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .num-btn.current { outline: 2.5px solid #0f172a; outline-offset: 1px; }
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+    /* Result Screen */
+    .result-screen { display: none; }
+    .result-screen.active { display: block; }
+    .score-hero {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      border-radius: 14px;
+      padding: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .score-big {
+      font-size: 3.1rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .subscore-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .review-item.correct { border-left: 5px solid var(--success); }
+    .review-item.wrong { border-left: 5px solid var(--danger); }
+    .exp-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      border-left: 3px solid var(--info);
+    }
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .filter-bar .btn.active-filter {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+    }
+    @media print {
+      .topbar, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { border: none; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">CAT TPP 2027</span>
+        <div>
+          <h1>Simulasi CAT Seleksi Pendamping Lokal Desa (PLD)</h1>
+          <p>Kementerian Desa, Pembangunan Daerah Tertinggal, dan Transmigrasi</p>
+        </div>
+      </div>
+      <div id="timerBox" class="timer-box">
+        <div>
+          <div style="font-size:0.7rem; text-transform:uppercase; opacity:0.85;">Sisa Waktu Ujian</div>
+          <div id="timerDisplay" class="timer-digits">90:00</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. HALAMAN BRIEFING & REGISTRASI PESERTA -->
+    <section id="startScreen" class="briefing-grid">
+      <div class="card">
+        <span class="cat-pill">PANDUAN & KISI-KISI RESMI CAT</span>
+        <h2 style="margin: 10px 0 6px; font-size: 1.35rem;">Tata Tertib & Komposisi Ujian CAT PLD 2027</h2>
+        <p style="color: var(--muted); font-size: 0.92rem;">
+          Simulasi ini dirancang menyerupai sistem <i>Computer Assisted Test</i> (CAT) seleksi Tenaga Pendamping Profesional (TPP) jenjang Pendamping Lokal Desa.
+        </p>
+
+        <table class="spec-table">
+          <tr>
+            <th>Materi Ujian</th>
+            <td>
+              <strong>1. Tes Kemampuan Akademik (TKA):</strong> No. 1 – 30 (30 Soal)<br>
+              <strong>2. Tes Wawasan Kebangsaan (TWK):</strong> No. 31 – 60 (30 Soal)<br>
+              <strong>3. Teknis Pendampingan Desa:</strong> No. 61 – 100 (40 Soal)
+            </td>
+          </tr>
+          <tr>
+            <th>Jumlah & Bentuk Soal</th>
+            <td>100 Soal Pilihan Ganda (5 Opsi Jawaban)</td>
+          </tr>
+          <tr>
+            <th>Durasi Pengerjaan</th>
+            <td><strong>90 Menit</strong> (Waktu berjalan mundur & otomatis selesai saat habis)</td>
+          </tr>
+          <tr>
+            <th>Sistem Penilaian</th>
+            <td>Jawaban Benar = +1 poin | Salah / Kosong = 0 poin (Skor Maksimal 100)</td>
+          </tr>
+          <tr>
+            <th>Fitur Keamanan Browser</th>
+            <td>Auto-save progres di Google Chrome (aman jika browser/tab tertutup tidak sengaja)</td>
+          </tr>
+        </table>
+
+        <div style="background: var(--accent-light); border: 1px solid #fcd34d; padding: 12px 14px; border-radius: 10px; font-size: 0.86rem; color: #78350f;">
+          <strong>Tips Pengerjaan:</strong> Gunakan tombol <b>Ragu-ragu</b> (warna kuning) pada soal yang membutuhkan waktu hitung lebih lama agar mudah ditinjau kembali sebelum mengakhiri ujian.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size: 1.15rem; margin-bottom: 4px;">Registrasi Peserta Tryout</h3>
+        <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;">
+          Isi identitas peserta di bawah ini untuk memulai sesi CAT.
+        </p>
+
+        <div id="resumeBanner" style="display:none; background:#eff6ff; border:1px solid #bfdbfe; padding:12px; border-radius:10px; margin-bottom:14px;">
+          <div style="font-weight:700; font-size:0.88rem; color:#1e40af;">Sesi Ujian Tersimpan Ditemukan!</div>
+          <div id="resumeInfo" style="font-size:0.82rem; color:#1e3a8a; margin:4px 0 10px;"></div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-primary" style="padding:7px 12px; font-size:0.82rem;" onclick="resumeSavedExam()">Lanjutkan Ujian</button>
+            <button type="button" class="btn btn-outline" style="padding:7px 12px; font-size:0.82rem;" onclick="clearSavedExam()">Reset Sesi</button>
+          </div>
+        </div>
+
+        <form id="startForm" onsubmit="startExam(event)">
+          <div class="form-group">
+            <label for="inputNama">Nama Lengkap Peserta *</label>
+            <input type="text" id="inputNama" class="form-control" placeholder="Contoh: Ahmad Fauzi, S.P." required />
+          </div>
+          <div class="form-group">
+            <label for="inputNoPeserta">Nomor Peserta / NIK (Opsional)</label>
+            <input type="text" id="inputNoPeserta" class="form-control" placeholder="Contoh: PLD-2027-0184" />
+          </div>
+          <div class="form-group">
+            <label for="inputWilayah">Asal Kecamatan / Kabupaten</label>
+            <input type="text" id="inputWilayah" class="form-control" placeholder="Contoh: Kec. Abung Surakarta, Kab. Lampung Utara" />
+          </div>
+          <div class="form-group">
+            <label for="inputSesi">Kode Sesi Tryout Massal</label>
+            <input type="text" id="inputSesi" class="form-control" value="TRYOUT-PLD-2027" />
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="chkShuffleQ" checked />
+            <span>Acak urutan soal di dalam tiap sub-tes (TKA, TWK, Teknis)</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="chkShuffleOpt" checked />
+            <span>Acak urutan pilihan jawaban (A–E)</span>
+          </label>
+
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:12px; padding:12px; font-size:1rem;">
+            Mulai Ujian CAT Sekarang (90 Menit) &rarr;
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. HALAMAN UJIAN CAT AKTIF -->
+    <section id="examScreen" class="exam-screen">
+      <div class="exam-layout">
+        <!-- Area Soal -->
+        <div class="card">
+          <div class="q-header">
+            <div class="q-badge">
+              <span>Soal No. <span id="qNumberDisplay">1</span> / 100</span>
+              <span id="qCategoryBadge" class="cat-pill">TKA</span>
+            </div>
+            <div style="font-size:0.84rem; color:var(--muted);">
+              Peserta: <strong id="participantLabel">-</strong>
+            </div>
+          </div>
+
+          <div id="qText" class="q-text"></div>
+          <div id="optionsContainer" class="options-list"></div>
+
+          <div class="q-actions">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btnPrev" class="btn btn-outline" onclick="navigateQuestion(-1)">&larr; Sebelumnya</button>
+              <button type="button" id="btnDoubt" class="btn btn-warning" onclick="toggleDoubt()">
+                <span id="doubtIcon">&#9873;</span> Ragu-ragu
+              </button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btnNext" class="btn btn-primary" onclick="navigateQuestion(1)">Simpan &amp; Lanjutkan &rarr;</button>
+              <button type="button" class="btn btn-danger" onclick="openFinishModal()">Selesai Ujian</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Navigasi Nomor 1-100 -->
+        <aside class="card nav-panel">
+          <h3 style="font-size:0.98rem; margin-bottom:10px;">Navigasi Soal (1–100)</h3>
+          <div class="stats-mini">
+            <div class="stat-box">
+              <strong id="statAnswered" style="color:var(--success);">0</strong>
+              <span>Dijawab</span>
+            </div>
+            <div class="stat-box">
+              <strong id="statDoubt" style="color:var(--accent);">0</strong>
+              <span>Ragu-ragu</span>
+            </div>
+            <div class="stat-box">
+              <strong id="statEmpty" style="color:var(--muted);">100</strong>
+              <span>Belum</span>
+            </div>
+          </div>
+
+          <div id="numGrid" class="num-grid"></div>
+
+          <div class="legend">
+            <span><i class="dot" style="background:var(--success);"></i> Sudah Dijawab</span>
+            <span><i class="dot" style="background:var(--accent);"></i> Ragu-ragu</span>
+            <span><i class="dot" style="background:#fff; border:1px solid #cbd5e1;"></i> Belum</span>
+          </div>
+
+          <button type="button" class="btn btn-danger" style="width:100%; margin-top:14px;" onclick="openFinishModal()">
+            Hentikan &amp; Kumpulkan Jawaban
+          </button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3. HALAMAN HASIL, EVALUASI & PEMBAHASAN -->
+    <section id="resultScreen" class="result-screen">
+      <div class="score-hero">
+        <div>
+          <span style="background:rgba(255,255,255,0.18); padding:4px 10px; border-radius:6px; font-size:0.8rem; font-weight:700;">
+            HASIL SIMULASI CAT SELEKSI PLD 2027
+          </span>
+          <h2 id="resParticipantName" style="margin:8px 0 4px; font-size:1.55rem;">Nama Peserta</h2>
+          <p id="resParticipantMeta" style="font-size:0.9rem; opacity:0.9;">No. Peserta | Wilayah | Sesi</p>
+          <p id="resDuration" style="font-size:0.84rem; opacity:0.85; margin-top:4px;"></p>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.82rem; text-transform:uppercase; opacity:0.85;">Total Skor Akhir</div>
+          <div id="resTotalScore" class="score-big">0 / 100</div>
+          <div id="resPredicate" style="font-weight:700; font-size:0.95rem; margin-top:4px;"></div>
+        </div>
+      </div>
+
+      <div class="subscore-grid">
+        <div class="card">
+          <div style="font-size:0.82rem; color:var(--muted); font-weight:700;">TES KEMAMPUAN AKADEMIK (TKA)</div>
+          <div id="scoreTKA" style="font-size:1.65rem; font-weight:800; color:var(--primary); margin:4px 0;">0 / 30</div>
+          <div id="pctTKA" style="font-size:0.84rem; color:var(--muted);">Akurasi: 0%</div>
+        </div>
+        <div class="card">
+          <div style="font-size:0.82rem; color:var(--muted); font-weight:700;">TES WAWASAN KEBANGSAAN (TWK)</div>
+          <div id="scoreTWK" style="font-size:1.65rem; font-weight:800; color:var(--primary); margin:4px 0;">0 / 30</div>
+          <div id="pctTWK" style="font-size:0.84rem; color:var(--muted);">Akurasi: 0%</div>
+        </div>
+        <div class="card">
+          <div style="font-size:0.82rem; color:var(--muted); font-weight:700;">TEKNIS PENDAMPINGAN DESA</div>
+          <div id="scoreTeknis" style="font-size:1.65rem; font-weight:800; color:var(--primary); margin:4px 0;">0 / 40</div>
+          <div id="pctTeknis" style="font-size:0.84rem; color:var(--muted);">Akurasi: 0%</div>
+        </div>
+      </div>
+
+      <div class="card no-print" style="margin-bottom:20px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="exportCSV()">Unduh Rekap Hasil (.CSV)</button>
+          <button type="button" class="btn btn-outline" onclick="window.print()">Cetak / Simpan PDF</button>
+          <button type="button" class="btn btn-outline" onclick="shareWhatsApp()">Bagikan Skor ke WhatsApp</button>
+        </div>
+        <button type="button" class="btn btn-warning" onclick="restartTryout()">Ulangi Tryout Baru</button>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:1.15rem; margin-bottom:12px;">Kunci Jawaban &amp; Pembahasan Lengkap (100 Soal)</h3>
+        <div class="filter-bar no-print">
+          <button type="button" class="btn btn-outline active-filter" onclick="filterReview('ALL', this)">Semua (100)</button>
+          <button type="button" class="btn btn-outline" onclick="filterReview('WRONG', this)">Jawaban Salah / Kosong</button>
+          <button type="button" class="btn btn-outline" onclick="filterReview('CORRECT', this)">Jawaban Benar</button>
+          <button type="button" class="btn btn-outline" onclick="filterReview('TKA', this)">TKA (30)</button>
+          <button type="button" class="btn btn-outline" onclick="filterReview('TWK', this)">TWK (30)</button>
+          <button type="button" class="btn btn-outline" onclick="filterReview('Teknis', this)">Teknis Pendampingan (40)</button>
+        </div>
+        <div id="reviewList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL KONFIRMASI SELESAI -->
+  <div id="finishModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 style="font-size:1.15rem; margin-bottom:8px;">Konfirmasi Selesai Ujian</h3>
+      <p id="finishSummaryText" style="font-size:0.92rem; color:#334155; margin-bottom:18px;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="btn btn-outline" onclick="closeFinishModal()">Kembali Mengerjakan</button>
+        <button type="button" class="btn btn-danger" onclick="submitExam()">Ya, Kumpulkan Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RAW_QUESTIONS = [{"id": 1, "cat": "TKA", "q": "Sinonim yang paling tepat untuk kata <b>AKSELERASI</b> adalah...", "opts": ["Percepatan", "Perlambatan", "Penyelarasan", "Perubahan", "Penyesuaian"], "ans": 0, "exp": "Akselerasi berarti proses mempercepat atau peningkatan kecepatan."}, {"id": 2, "cat": "TKA", "q": "Sinonim yang paling tepat untuk kata <b>REKOGNISI</b> adalah...", "opts": ["Pengabaian", "Pengakuan", "Penolakan", "Perbaikan", "Perencanaan"], "ans": 1, "exp": "Dalam konteks UU Desa maupun bahasa umum, rekognisi berarti pengakuan terhadap asal-usul dan hak tradisional."}, {"id": 3, "cat": "TKA", "q": "Sinonim yang paling tepat untuk kata <b>SUBSIDIARITAS</b> adalah...", "opts": ["Sentralisasi kewenangan", "Penetapan kewenangan berskala lokal dan pengambilan keputusan secara lokal", "Penghapusan otonomi daerah", "Pengalihan anggaran ke pusat", "Pengawasan berjenjang"], "ans": 1, "exp": "Asas subsidiaritas adalah penetapan kewenangan berskala lokal dan pengambilan keputusan secara lokal untuk kepentingan masyarakat Desa."}, {"id": 4, "cat": "TKA", "q": "Antonim yang paling tepat untuk kata <b>STAGNAN</b> adalah...", "opts": ["Statis", "Macet", "Dinamis", "Tetap", "Lamban"], "ans": 2, "exp": "Stagnan bermakna terhenti atau tidak bergerak maju, sehingga lawan katanya adalah dinamis (terus bergerak dan berkembang)."}, {"id": 5, "cat": "TKA", "q": "Antonim yang paling tepat untuk kata <b>HETEROGEN</b> adalah...", "opts": ["Beragam", "Majemuk", "Homogen", "Kompleks", "Variatif"], "ans": 2, "exp": "Heterogen berarti terdiri atas berbagai unsur yang berbeda sifat, sedangkan antonimnya adalah homogen (seragam/sejenis)."}, {"id": 6, "cat": "TKA", "q": "<b>MUSYAWARAH : MUFAKAT</b> = <b>PENELITIAN : ...</b>", "opts": ["Laboratorium", "Temuan", "Hipotesis", "Penguji", "Buku"], "ans": 1, "exp": "Hasil yang dicapai dari proses musyawarah adalah mufakat; hasil yang dicapai dari proses penelitian adalah temuan."}, {"id": 7, "cat": "TKA", "q": "<b>PENDAMPING : DESA</b> = <b>NAHKODA : ...</b>", "opts": ["Pelabuhan", "Laut", "Kapal", "Jangkar", "Penumpang"], "ans": 2, "exp": "Pendamping bertugas mendampingi jalannya pembangunan di Desa, sebagaimana nahkoda mengarahkan jalannya kapal."}, {"id": 8, "cat": "TKA", "q": "<b>ANGGARAN : RKPDes</b> = <b>KURIKULUM : ...</b>", "opts": ["Siswa", "Sekolah", "Pendidikan", "Ujian", "Gedung"], "ans": 2, "exp": "Anggaran dituangkan dalam perencanaan RKPDes; kurikulum merupakan perangkat perencanaan dalam penyelenggaraan pendidikan."}, {"id": 9, "cat": "TKA", "q": "Semua Pendamping Lokal Desa wajib memahami regulasi desa. Sebagian sarjana pertanian adalah Pendamping Lokal Desa. Kesimpulan yang paling tepat adalah...", "opts": ["Semua sarjana pertanian wajib memahami regulasi desa", "Sebagian sarjana pertanian wajib memahami regulasi desa", "Tidak ada sarjana pertanian yang memahami regulasi desa", "Semua yang memahami regulasi desa adalah sarjana pertanian", "Sebagian Pendamping Lokal Desa bukan sarjana"], "ans": 1, "exp": "Premis umum (Semua PLD memahami regulasi) + Premis partikular (Sebagian sarjana pertanian adalah PLD) menghasilkan kesimpulan partikular: Sebagian sarjana pertanian wajib memahami regulasi desa."}, {"id": 10, "cat": "TKA", "q": "Jika RKPDes ditetapkan tepat waktu, maka APBDes dapat disusun sebelum akhir tahun. Tahun ini APBDes tidak dapat disusun sebelum akhir tahun. Kesimpulan yang sah adalah...", "opts": ["RKPDes ditetapkan tepat waktu", "RKPDes tidak ditetapkan tepat waktu", "Dana Desa tidak cair", "Musyawarah desa tidak dilaksanakan", "APBDes tetap disahkan"], "ans": 1, "exp": "Menggunakan aturan Modus Tollens: Jika P maka Q. Ternyata ~Q, maka kesimpulannya ~P (RKPDes tidak ditetapkan tepat waktu)."}, {"id": 11, "cat": "TKA", "q": "Semua BUMDes yang sehat memiliki laporan keuangan yang akuntabel. BUMDes Maju Bersama belum memiliki laporan keuangan yang akuntabel. Kesimpulannya adalah...", "opts": ["BUMDes Maju Bersama adalah BUMDes yang sehat", "BUMDes Maju Bersama bukan BUMDes yang sehat", "Sebagian BUMDes tidak sehat", "BUMDes Maju Bersama baru didirikan", "Laporan keuangan tidak diperlukan BUMDes"], "ans": 1, "exp": "Karena syarat mutlak BUMDes sehat adalah memiliki laporan keuangan akuntabel, maka BUMDes Maju Bersama tidak termasuk kategori BUMDes yang sehat."}, {"id": 12, "cat": "TKA", "q": "Dalam sebuah rapat koordinasi kecamatan, lima pendamping duduk melingkar. Budi duduk di antara Andi dan Citra. Doni tidak duduk di sebelah Andi. Jika Eka duduk di sebelah Doni, siapakah yang duduk di sebelah kiri Andi jika posisi menghadap ke pusat lingkaran dan Citra berada di sebelah kanan Budi?", "opts": ["Budi", "Citra", "Doni", "Eka", "Tidak dapat ditentukan"], "ans": 3, "exp": "Urutan melingkar berlawanan arah jarum jam (ke kanan): Andi - Budi - Citra - Doni - Eka. Karena Doni tidak di sebelah Andi, maka Eka berada di antara Doni dan Andi (di sebelah kiri Andi)."}, {"id": 13, "cat": "TKA", "q": "Empat desa (Karya Sakti, Purba Sakti, Tatakarya, dan Bumi Restu) dinilai ketepatan waktu penyusunan APBDes-nya. Karya Sakti lebih cepat daripada Purba Sakti. Tatakarya lebih lambat daripada Bumi Restu, tetapi lebih cepat daripada Karya Sakti. Desa manakah yang paling cepat menyusun APBDes?", "opts": ["Karya Sakti", "Purba Sakti", "Tatakarya", "Bumi Restu", "Karya Sakti dan Tatakarya"], "ans": 3, "exp": "Urutan dari paling cepat ke paling lambat: Bumi Restu > Tatakarya > Karya Sakti > Purba Sakti. Jadi yang tercepat adalah Bumi Restu."}, {"id": 14, "cat": "TKA", "q": "Tentukan angka selanjutnya pada deret berikut: <b>4, 7, 12, 19, 28, ...</b>", "opts": ["37", "39", "41", "43", "45"], "ans": 1, "exp": "Pola penambahan bilangan ganjil berurutan: +3, +5, +7, +9, selanjutnya +11. Jadi 28 + 11 = 39."}, {"id": 15, "cat": "TKA", "q": "Tentukan angka selanjutnya pada deret berikut: <b>3, 6, 12, 24, 48, ...</b>", "opts": ["72", "84", "96", "108", "120"], "ans": 2, "exp": "Pola rasio perkalian 2 (geometri): 48 × 2 = 96."}, {"id": 16, "cat": "TKA", "q": "Tentukan angka selanjutnya pada deret berikut: <b>85, 80, 70, 55, 35, ...</b>", "opts": ["20", "15", "10", "5", "0"], "ans": 2, "exp": "Pola pengurangan kelipatan 5: -5, -10, -15, -20, selanjutnya -25. Jadi 35 - 25 = 10."}, {"id": 17, "cat": "TKA", "q": "Tentukan dua angka selanjutnya pada deret: <b>2, 5, 4, 10, 8, 15, 16, ... , ...</b>", "opts": ["20, 32", "20, 24", "25, 32", "18, 32", "20, 30"], "ans": 0, "exp": "Deret larik ganjil (×2): 2, 4, 8, 16, 32. Deret larik genap (+5): 5, 10, 15, 20. Jadi jawabannya 20, 32."}, {"id": 18, "cat": "TKA", "q": "Tentukan huruf selanjutnya pada deret: <b>A, D, G, J, M, ...</b>", "opts": ["N", "O", "P", "Q", "R"], "ans": 2, "exp": "Setiap huruf melompat +3 urutan abjad: A(1), D(4), G(7), J(10), M(13), berikutnya huruf ke-16 yaitu P."}, {"id": 19, "cat": "TKA", "q": "Jika $x = 15\\%$ dari $400$ dan $y = \\frac{3}{4}$ dari $80$, maka hubungan antara $x$ dan $y$ adalah...", "opts": ["$x > y$", "$x < y$", "$x = y$", "$x = 2y$", "Hubungan tidak dapat ditentukan"], "ans": 2, "exp": "$x = 0,15 \\times 400 = 60$. $y = 0,75 \\times 80 = 60$. Maka $x = y$."}, {"id": 20, "cat": "TKA", "q": "Sebuah desa menerima pagu Dana Desa sebesar Rp900.000.000. Jika maksimal 15% dialokasikan untuk BLT Dana Desa, berapakah pagu maksimal anggaran BLT Dana Desa tersebut?", "opts": ["Rp125.000.000", "Rp135.000.000", "Rp145.000.000", "Rp150.000.000", "Rp180.000.000"], "ans": 1, "exp": "15% × Rp900.000.000 = 0,15 × 900.000.000 = Rp135.000.000."}, {"id": 21, "cat": "TKA", "q": "Dalam kegiatan Padat Karya Tunai Desa (PKTD), 20 pekerja mampu menyelesaikan pembersihan saluran irigasi dalam waktu 12 hari. Jika pekerjaan harus selesai dalam 8 hari dengan produktivitas yang sama, berapa jumlah pekerja yang dibutuhkan?", "opts": ["25 orang", "28 orang", "30 orang", "32 orang", "35 orang"], "ans": 2, "exp": "Perbandingan berbalik nilai: $20 \\times 12 = P \\times 8 \\Rightarrow 240 = 8P \\Rightarrow P = 30$ orang."}, {"id": 22, "cat": "TKA", "q": "Rata-rata nilai evaluasi 4 desa dampingan adalah 82. Setelah ditambah 1 desa lagi, rata-ratanya menjadi 84. Berapakah nilai evaluasi desa ke-5 tersebut?", "opts": ["88", "90", "92", "94", "96"], "ans": 2, "exp": "Total 4 desa = $4 \\times 82 = 328$. Total 5 desa = $5 \\times 84 = 420$. Nilai desa ke-5 = $420 - 328 = 92$."}, {"id": 23, "cat": "TKA", "q": "Hasil dari $2,5 \\times 12 + 45 : 1,5 - 10$ adalah...", "opts": ["40", "45", "50", "55", "60"], "ans": 2, "exp": "$(2,5 \\times 12) + (45 : 1,5) - 10 = 30 + 30 - 10 = 50$."}, {"id": 24, "cat": "TKA", "q": "Sebuah jalan rabat beton desa memiliki panjang 200 meter, lebar 3 meter, dan tebal 0,15 meter. Berapakah volume total pengecoran jalan tersebut?", "opts": ["60 m³", "75 m³", "90 m³", "100 m³", "120 m³"], "ans": 2, "exp": "Volume balok = $p \\times l \\times t = 200 \\times 3 \\times 0,15 = 90\\text{ m}^3$."}, {"id": 25, "cat": "TKA", "q": "Harga 1 sak semen adalah Rp65.000. Jika toko bangunan memberikan diskon 10% untuk pembelian minimal 50 sak, berapakah yang harus dibayar bendahara desa untuk membeli 60 sak semen?", "opts": ["Rp3.510.000", "Rp3.600.000", "Rp3.705.000", "Rp3.810.000", "Rp3.900.000"], "ans": 0, "exp": "Harga kotor = $60 \\times 65.000 = 3.900.000$. Diskon 10% = $390.000$. Harga bersih = $3.900.000 - 390.000 = \\text{Rp}3.510.000$."}, {"id": 26, "cat": "TKA", "q": "Perbandingan anggaran Bidang Pembangunan Desa dan Bidang Pemberdayaan Masyarakat di sebuah desa adalah 5 : 2. Jika selisih anggaran kedua bidang tersebut adalah Rp210.000.000, berapakah anggaran Bidang Pemberdayaan Masyarakat?", "opts": ["Rp70.000.000", "Rp105.000.000", "Rp140.000.000", "Rp280.000.000", "Rp350.000.000"], "ans": 2, "exp": "Selisih rasio = $5 - 2 = 3$. Nilai 1 bagian = $210.000.000 / 3 = 70.000.000$. Pemberdayaan (2 bagian) = $2 \\times 70.000.000 = \\text{Rp}140.000.000$."}, {"id": 27, "cat": "TKA", "q": "Pendamping Lokal Desa berangkat dari rumah pukul 07.15 WIB menuju balai desa berjarak 24 km menggunakan sepeda motor dengan kecepatan rata-rata 48 km/jam. Pukul berapakah ia tiba di balai desa?", "opts": ["07.30 WIB", "07.40 WIB", "07.45 WIB", "07.50 WIB", "08.00 WIB"], "ans": 2, "exp": "Waktu tempuh = $\\text{Jarak} / \\text{Kecepatan} = 24 / 48 = 0,5\\text{ jam} = 30\\text{ menit}$. Tiba pukul $07.15 + 00.30 = 07.45\\text{ WIB}$."}, {"id": 28, "cat": "TKA", "q": "Manakah pecahan di bawah ini yang memiliki nilai paling besar?", "opts": ["3/4", "5/7", "7/9", "4/5", "8/11"], "ans": 3, "exp": "3/4 = 0,75; 5/7 ≈ 0,714; 7/9 ≈ 0,778; 4/5 = 0,80; 8/11 ≈ 0,727. Yang terbesar adalah 4/5."}, {"id": 29, "cat": "TKA", "q": "Penulisan kata baku sesuai kaidah EYD V yang benar dalam naskah laporan resmi adalah...", "opts": ["Analisa dan standarisasi", "Analisis dan standardisasi", "Analisa dan standardisasi", "Analisis dan standarisasi", "Analis dan standarisasi"], "ans": 1, "exp": "Kata baku dalam KBBI adalah 'analisis' dan 'standardisasi'."}, {"id": 30, "cat": "TKA", "q": "Kalimat efektif yang tepat untuk laporan fasilitasi musyawarah desa adalah...", "opts": ["Bagi seluruh peserta musyawarah diharapkan hadir tepat waktu.", "Musyawarah desa membahas tentang penyusunan RKPDes tahun anggaran berikutnya.", "Musyawarah desa membahas penyusunan RKPDes tahun anggaran berikutnya.", "Para bapak-bapak dan ibu-ibu sekalian menyepakati berita acara.", "Dalam musyawarah desa tersebut menghasilkan beberapa keputusan penting."], "ans": 2, "exp": "Kata kerja transitif 'membahas' langsung diikuti objek tanpa preposisi 'tentang', serta memiliki struktur subjek-predikat-objek yang jelas."}, {"id": 31, "cat": "TWK", "q": "Pancasila sebagai sumber dari segala sumber hukum negara ditegaskan secara eksplisit dalam...", "opts": ["Pasal 1 Ayat (3) UUD 1945", "Pasal 2 Undang-Undang Nomor 12 Tahun 2011", "Ketetapan MPR Nomor III/MPR/2000", "Pasal 29 UUD 1945", "Undang-Undang Nomor 6 Tahun 2014"], "ans": 1, "exp": "Pasal 2 UU No. 12 Tahun 2011 tentang Pembentukan Peraturan Perundang-undangan menyatakan bahwa Pancasila merupakan sumber segala sumber hukum negara."}, {"id": 32, "cat": "TWK", "q": "Mengutamakan musyawarah dalam mengambil keputusan untuk kepentingan bersama di tingkat desa merupakan pengamalan Pancasila khususnya sila ke-...", "opts": ["Pertama", "Kedua", "Ketiga", "Keempat", "Kelima"], "ans": 3, "exp": "Musyawarah untuk mufakat merupakan butir utama pengamalan Sila ke-4: Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan."}, {"id": 33, "cat": "TWK", "q": "Menjaga keseimbangan antara hak dan kewajiban serta mengedepankan prinsip keadilan sosial dalam penyaluran bantuan sosial desa mencerminkan nilai Pancasila sila ke-...", "opts": ["Pertama", "Kedua", "Ketiga", "Keempat", "Kelima"], "ans": 4, "exp": "Keseimbangan hak dan kewajiban serta keadilan distributif bagi seluruh warga merupakan nilai Sila ke-5 Pancasila."}, {"id": 34, "cat": "TWK", "q": "Rumusan dasar negara yang dikemukakan oleh Ir. Soekarno pada sidang BPUPKI tanggal 1 Juni 1945 dikenal dengan istilah...", "opts": ["Piagam Jakarta", "Pancasila", "Trisila dan Ekasila", "Dasasila Bandung", "Panca Dharma"], "ans": 1, "exp": "Pada 1 Juni 1945, Ir. Soekarno menyampaikan pidato mengenai dasar negara dan mengusulkan nama Pancasila atas saran seorang ahli bahasa."}, {"id": 35, "cat": "TWK", "q": "Perubahan rumusan sila pertama Piagam Jakarta menjadi 'Ketuhanan Yang Maha Esa' pada tanggal 18 Agustus 1945 dilatarbelakangi oleh semangat...", "opts": ["Mempercepat kemerdekaan dari Jepang", "Menjaga persatuan dan keutuhan bangsa Indonesia yang majemuk", "Mengikuti konstitusi negara federal", "Menyesuaikan dengan piagam PBB", "Menghapus peran agama dalam negara"], "ans": 1, "exp": "Moh. Hatta bersama tokoh-tokoh nasional menyepakati perubahan tersebut demi menjaga persatuan nasional dan mencegah perpecahan wilayah Indonesia bagian timur."}, {"id": 36, "cat": "TWK", "q": "Kedudukan Pembukaan UUD Negara Republik Indonesia Tahun 1945 dalam tertib hukum Indonesia adalah...", "opts": ["Dapat diubah oleh MPR kapan saja", "Lebih rendah daripada pasal-pasal UUD 1945", "Merupakan pokok kaidah negara yang fundamental (Staatsfundamentalnorm)", "Setara dengan ketetapan presiden", "Hanya bersifat seremonial historis"], "ans": 2, "exp": "Pembukaan UUD 1945 adalah Staatsfundamentalnorm yang memuat tujuan negara dan dasar negara Pancasila sehingga tidak dapat diubah secara hukum."}, {"id": 37, "cat": "TWK", "q": "Pengakuan dan penghormatan negara terhadap kesatuan-kesatuan masyarakat hukum adat beserta hak-hak tradisionalnya sepanjang masih hidup diatur dalam UUD 1945 Pasal...", "opts": ["Pasal 18 Ayat (1)", "Pasal 18A Ayat (2)", "Pasal 18B Ayat (2)", "Pasal 28I Ayat (3)", "Pasal 33 Ayat (3)"], "ans": 2, "exp": "Pasal 18B Ayat (2) UUD 1945 menjadi landasan konstitusional pengakuan negara terhadap desa dan kesatuan masyarakat hukum adat."}, {"id": 38, "cat": "TWK", "q": "Bumi dan air dan kekayaan alam yang terkandung di dalamnya dikuasai oleh negara dan dipergunakan untuk sebesar-besar kemakmuran rakyat. Ketentuan ini tercantum dalam UUD 1945...", "opts": ["Pasal 27 Ayat (2)", "Pasal 31 Ayat (1)", "Pasal 33 Ayat (3)", "Pasal 34 Ayat (1)", "Pasal 23 Ayat (1)"], "ans": 2, "exp": "Pasal 33 Ayat (3) UUD 1945 mengatur penguasaan negara atas sumber daya alam untuk sebesar-besarnya kemakmuran rakyat."}, {"id": 39, "cat": "TWK", "q": "Fakir miskin dan anak-anak yang terlantar dipelihara oleh negara merupakan bunyi UUD 1945 Pasal...", "opts": ["Pasal 27 Ayat (1)", "Pasal 28A", "Pasal 33 Ayat (1)", "Pasal 34 Ayat (1)", "Pasal 34 Ayat (2)"], "ans": 3, "exp": "Pasal 34 Ayat (1) UUD 1945 menegaskan tanggung jawab negara terhadap pemeliharaan fakir miskin dan anak terlantar."}, {"id": 40, "cat": "TWK", "q": "Menurut UUD 1945 hasil amandemen, kedaulatan berada di tangan rakyat dan dilaksanakan menurut...", "opts": ["Ketetapan MPR", "Undang-Undang Dasar", "Keputusan Presiden", "Peraturan Pemerintah", "Kehendak Partai Politik"], "ans": 1, "exp": "Pasal 1 Ayat (2) UUD 1945 berbunyi: 'Kedaulatan berada di tangan rakyat dan dilaksanakan menurut Undang-Undang Dasar.'"}, {"id": 41, "cat": "TWK", "q": "Lembaga negara yang berwenang menguji undang-undang terhadap Undang-Undang Dasar Negara Republik Indonesia Tahun 1945 adalah...", "opts": ["Mahkamah Agung", "Mahkamah Konstitusi", "Komisi Yudisial", "Majelis Permusyawaratan Rakyat", "Dewan Perwakilan Rakyat"], "ans": 1, "exp": "Sesuai Pasal 24C Ayat (1) UUD 1945, Mahkamah Konstitusi berwenang mengadili pada tingkat pertama dan terakhir yang putusannya bersifat final untuk menguji UU terhadap UUD."}, {"id": 42, "cat": "TWK", "q": "Bentuk negara Indonesia menurut Pasal 1 Ayat (1) UUD 1945 adalah...", "opts": ["Negara Serikat yang berbentuk Republik", "Negara Kesatuan yang berbentuk Republik", "Negara Federasi yang berbentuk Presidensial", "Negara Konstitusional yang berbentuk Parlementer", "Negara Otonom yang berbentuk Kesatuan"], "ans": 1, "exp": "Pasal 1 Ayat (1) UUD 1945 menyatakan bahwa Negara Indonesia ialah Negara Kesatuan, yang berbentuk Republik."}, {"id": 43, "cat": "TWK", "q": "Prinsip penyelenggaraan pemerintahan daerah di Indonesia yang memberikan keleluasaan kepada daerah untuk mengatur dan mengurus sendiri urusan pemerintahan menurut asas otonomi dan tugas pembantuan diatur dalam...", "opts": ["Pasal 17 UUD 1945", "Pasal 18 UUD 1945", "Pasal 20 UUD 1945", "Pasal 22E UUD 1945", "Pasal 25A UUD 1945"], "ans": 1, "exp": "Pasal 18 UUD 1945 mengatur tentang Pemerintahan Daerah beserta prinsip otonomi seluas-luasnya."}, {"id": 44, "cat": "TWK", "q": "Semboyan 'Bhinneka Tunggal Ika' yang tertulis pada pita lambang negara Garuda Pancasila berasal dari kitab Sutasoma karya...", "opts": ["Mpu Prapanca", "Mpu Tantular", "Mpu Gandring", "Mpu Sedah", "Mpu Panuluh"], "ans": 1, "exp": "Semboyan Bhinneka Tunggal Ika dikutip dari Kakawin Sutasoma karangan Mpu Tantular pada masa Kerajaan Majapahit."}, {"id": 45, "cat": "TWK", "q": "Makna filosofis dari semboyan Bhinneka Tunggal Ika bagi tugas pendampingan masyarakat desa adalah...", "opts": ["Menyeragamkan seluruh adat istiadat desa di Indonesia", "Menghormati keberagaman latar belakang sosial, budaya, dan agama warga desa dalam membangun kemajuan bersama", "Mengutamakan kelompok mayoritas dalam musyawarah desa", "Memisahkan kelompok masyarakat berdasarkan suku", "Menghapus tradisi lokal demi modernisasi"], "ans": 1, "exp": "Bhinneka Tunggal Ika mengajarkan inklusivitas dan penghormatan atas kemajemukan warga desa dalam satu tujuan pembangunan nasional."}, {"id": 46, "cat": "TWK", "q": "Peristiwa Sumpah Pemuda tanggal 28 Oktober 1928 memiliki arti strategis bagi integrasi bangsa Indonesia, yaitu...", "opts": ["Berakhirnya kekuasaan kolonial Belanda di Nusantara", "Lahirnya ikrar satu tanah air, satu bangsa, dan menjunjung bahasa persatuan Bahasa Indonesia", "Pembentukan tentara keamanan rakyat", "Penetapan UUD 1945 sebagai konstitusi", "Proklamasi kemerdekaan Indonesia"], "ans": 1, "exp": "Kongres Pemuda II tanggal 28 Oktober 1928 melahirkan ikrar Sumpah Pemuda yang mempersatukan seluruh organisasi pemuda kedaerahan."}, {"id": 47, "cat": "TWK", "q": "Wawasan Nusantara merupakan cara pandang bangsa Indonesia mengenai diri dan lingkungannya yang serba beragam dan bernilai strategis dengan mengutamakan...", "opts": ["Kepentingan ekonomi wilayah perkotaan", "Persatuan dan kesatuan bangsa serta kesatuan wilayah dalam penyelenggaraan kehidupan bermasyarakat, berbangsa, dan bernegara", "Dominasi pemerintah pusat atas daerah", "Perluasan batas wilayah teritorial negara", "Kemandirian pertahanan militer semata"], "ans": 1, "exp": "Wawasan Nusantara mengutamakan persatuan bangsa dan kesatuan wilayah (politik, ekonomi, sosial budaya, dan pertahanan keamanan)."}, {"id": 48, "cat": "TWK", "q": "Setiap warga negara berhak dan wajib ikut serta dalam upaya pembelaan negara. Ketentuan ini diatur dalam UUD 1945 Pasal...", "opts": ["Pasal 27 Ayat (1)", "Pasal 27 Ayat (3)", "Pasal 28E Ayat (1)", "Pasal 30 Ayat (2)", "Pasal 31 Ayat (2)"], "ans": 1, "exp": "Pasal 27 Ayat (3) UUD 1945 menyatakan bahwa setiap warga negara berhak dan wajib ikut serta dalam upaya pembelaan negara."}, {"id": 49, "cat": "TWK", "q": "Wujud nyata bela negara yang dapat dilakukan oleh seorang Tenaga Pendamping Profesional (TPP) di wilayah kerjanya adalah...", "opts": ["Mengikuti wajib militer setiap tahun", "Bekerja profesional, berintegritas, mencegah penyimpangan dana desa, dan memberdayakan kemandirian masyarakat desa", "Mengambil alih tugas kepala desa dalam mengelola keuangan", "Memihak salah satu calon dalam pemilihan kepala desa", "Menolak kebijakan pemerintah pusat yang tidak sesuai keinginan"], "ans": 1, "exp": "Bela negara diwujudkan melalui pengabdian sesuai profesi, menjaga integritas, dan memperkuat ketahanan ekonomi serta sosial masyarakat desa."}, {"id": 50, "cat": "TWK", "q": "Sikap yang harus dihindari karena bertentangan dengan nilai persatuan dan kesatuan bangsa dalam kehidupan bernegara adalah...", "opts": ["Patriotisme", "Nasionalisme", "Etnosentrisme dan primordialisme sempit", "Toleransi", "Gotong royong"], "ans": 2, "exp": "Etnosentrisme (menganggap suku sendiri paling unggul) dan primordialisme sempit dapat memicu konflik horizontal dan memecah persatuan."}, {"id": 51, "cat": "TWK", "q": "Hierarki peraturan perundang-undangan di Indonesia menurut Pasal 7 Ayat (1) UU Nomor 12 Tahun 2011 dari urutan tertinggi ke terendah yang benar adalah...", "opts": ["UUD 1945 – Tap MPR – UU/Perppu – PP – Perpres – Perda Provinsi – Perda Kabupaten/Kota", "UUD 1945 – UU/Perppu – Tap MPR – PP – Perpres – Perda", "UUD 1945 – Tap MPR – PP – UU/Perppu – Perpres – Perda", "Pancasila – UUD 1945 – UU – Perpres – PP – Perdes", "UUD 1945 – UU – Perpres – PP – Perda Provinsi – Perdes"], "ans": 0, "exp": "Sesuai Pasal 7 Ayat (1) UU No. 12 Tahun 2011: UUD 1945, Ketetapan MPR, UU/Perppu, Peraturan Pemerintah (PP), Peraturan Presiden (Perpres), Perda Provinsi, dan Perda Kabupaten/Kota."}, {"id": 52, "cat": "TWK", "q": "Asas-asas Umum Pemerintahan yang Baik (AUPB) yang menuntut penyelenggara pemerintahan bertindak sesuai fakta, tidak memihak, dan tidak diskriminatif adalah asas...", "opts": ["Kepastian hukum", "Ketidakberpihakan (imparsialitas)", "Kemanfaatan", "Keterbukaan", "Pelayanan yang baik"], "ans": 1, "exp": "Asas ketidakberpihakan mewajibkan badan dan/atau pejabat pemerintahan dalam menetapkan keputusan mempertimbangkan kepentingan para pihak secara keseluruhan dan tidak diskriminatif."}, {"id": 53, "cat": "TWK", "q": "Tindakan menerima pemberian hadiah atau uang dari penyedia barang/jasa desa agar proyek infrastruktur desa dimenangkan merupakan bentuk tindak pidana korupsi berupa...", "opts": ["Penggelapan dalam jabatan", "Suap-menyuap dan gratifikasi ilegal", "Pemerasan", "Perbuatan curang", "Benturan kepentingan"], "ans": 1, "exp": "Memberi atau menerima janji/hadiah untuk memengaruhi keputusan jabatan dalam pengadaan barang/jasa termasuk tindak pidana suap."}, {"id": 54, "cat": "TWK", "q": "Deklarasi Djuanda tanggal 13 Desember 1957 menegaskan bahwa Indonesia adalah negara kepulauan dengan prinsip...", "opts": ["Laut merupakan pemisah antar-pulau di Indonesia", "Segala perairan di sekitar, di antara, dan yang menghubungkan pulau-pulau Indonesia merupakan bagian integral wilayah NKRI", "Batas laut teritorial Indonesia adalah 3 mil dari garis pantai", "Selat-selat strategis menjadi milik internasional sepenuhnya", "Wilayah udara tidak termasuk kedaulatan negara"], "ans": 1, "exp": "Deklarasi Djuanda menyatakan laut bukan pemisah melainkan penghubung pulau-pulau di Indonesia, serta memperluas laut teritorial menjadi 12 mil laut."}, {"id": 55, "cat": "TWK", "q": "Bahasa Indonesia ditetapkan sebagai bahasa negara dalam UUD 1945 tepatnya pada...", "opts": ["Pasal 35", "Pasal 36", "Pasal 36A", "Pasal 36B", "Pasal 36C"], "ans": 0, "exp": "Pasal 36 UUD 1945 berbunyi: 'Bahasa Negara ialah Bahasa Indonesia.' (Pasal 35 mengatur Bendera Negara)."}, {"id": 56, "cat": "TWK", "q": "Hak asasi manusia untuk bebas memeluk agama dan beribadat menurut agamanya tercantum dalam UUD 1945 Pasal...", "opts": ["Pasal 28D Ayat (1)", "Pasal 28E Ayat (1)", "Pasal 28G Ayat (1)", "Pasal 28H Ayat (1)", "Pasal 28J Ayat (1)"], "ans": 1, "exp": "Pasal 28E Ayat (1) UUD 1945 menjamin setiap orang bebas memeluk agama dan beribadat menurut agamanya."}, {"id": 57, "cat": "TWK", "q": "Sistem pemerintahan negara Republik Indonesia menurut UUD 1945 adalah sistem presidensial, yang salah satu cirinya adalah...", "opts": ["Presiden bertanggung jawab kepada parlemen (DPR)", "Menteri-menteri diangkat dan diberhentikan oleh Presiden serta bertanggung jawab kepada Presiden", "Perdana menteri bertindak sebagai kepala pemerintahan", "Presiden dapat membubarkan DPR sewaktu-waktu", "Masa jabatan presiden tidak dibatasi periodenya"], "ans": 1, "exp": "Sesuai Pasal 17 UUD 1945, Presiden dibantu oleh menteri-menteri negara yang diangkat dan diberhentikan oleh Presiden."}, {"id": 58, "cat": "TWK", "q": "Ketahanan nasional Indonesia dibangun di atas konsep Astagatra yang terdiri dari Trigatra dan Pancagatra. Yang termasuk aspek Trigatra (alamiah) adalah...", "opts": ["Ideologi, Politik, dan Ekonomi", "Geografi, Demografi (kependudukan), dan Sumber Kekayaan Alam", "Sosial Budaya, Pertahanan, dan Keamanan", "Pendidikan, Kesehatan, dan Infrastruktur", "Hukum, Pemerintahan, dan Diplomasi"], "ans": 1, "exp": "Trigatra merupakan aspek alamiah yang meliputi letak geografi, keadaan dan kemampuan penduduk (demografi), serta sumber kekayaan alam."}, {"id": 59, "cat": "TWK", "q": "Dalam kehidupan bermasyarakat yang majemuk, sikap tenggang rasa dan tidak memaksakan kehendak kepada orang lain dikenal dengan istilah...", "opts": ["Egoisme", "Toleransi", "Chauvinisme", "Ekstremisme", "Apatisme"], "ans": 1, "exp": "Toleransi adalah sikap menghargai, membiarkan, dan menghormati pendirian, pendapat, pandangan, maupun kepercayaan orang lain yang berbeda."}, {"id": 60, "cat": "TWK", "q": "Nilai integritas utama yang wajib dimiliki aparatur dan pendamping masyarakat dalam menjalankan amanah publik adalah...", "opts": ["Kejujuran, tanggung jawab, disiplin, dan keberanian menolak korupsi", "Kepatuhan mutlak tanpa kritik terhadap atasan", "Kemampuan menyembunyikan temuan lapangan", "Mengutamakan kepentingan pribadi dan kelompok", "Menghindari tanggung jawab administratif"], "ans": 0, "exp": "Integritas mencakup keselarasan antara hati, perkataan, dan perbuatan yang dilandasi kejujuran, kedisiplinan, dan tanggung jawab."}, {"id": 61, "cat": "Teknis", "q": "Undang-Undang yang menjadi payung hukum utama pengaturan Desa di Indonesia yang telah mengalami perubahan kedua melalui UU Nomor 3 Tahun 2024 adalah...", "opts": ["Undang-Undang Nomor 23 Tahun 2014", "Undang-Undang Nomor 6 Tahun 2014", "Undang-Undang Nomor 32 Tahun 2004", "Undang-Undang Nomor 11 Tahun 2020", "Undang-Undang Nomor 1 Tahun 2022"], "ans": 1, "exp": "UU Nomor 6 Tahun 2014 tentang Desa telah diubah kedua kalinya dengan UU Nomor 3 Tahun 2024."}, {"id": 62, "cat": "Teknis", "q": "Berdasarkan Undang-Undang Nomor 3 Tahun 2024 tentang Perubahan Kedua atas UU Nomor 6 Tahun 2014 tentang Desa, masa jabatan Kepala Desa dan anggota BPD ditetapkan selama...", "opts": ["6 tahun dan dapat dipilih paling banyak 3 kali masa jabatan", "8 tahun dan dapat dipilih paling banyak 2 kali masa jabatan", "5 tahun dan dapat dipilih paling banyak 2 kali masa jabatan", "8 tahun dan dapat dipilih paling banyak 3 kali masa jabatan", "10 tahun dan hanya 1 kali masa jabatan"], "ans": 1, "exp": "Pasal 39 dan Pasal 56 UU No. 3 Tahun 2024 menetapkan masa jabatan Kepala Desa dan anggota BPD selama 8 tahun dan dapat dipilih paling banyak 2 kali masa jabatan."}, {"id": 63, "cat": "Teknis", "q": "Dua asas utama yang melandasi pengaturan Desa dalam UU Nomor 6 Tahun 2014 sehingga desa memiliki kewenangan asal-usul dan kewenangan lokal berskala desa adalah...", "opts": ["Sentralisasi dan dekonsentrasi", "Rekognisi dan subsidiaritas", "Tugas pembantuan dan ko-administrasi", "Privatisasi dan komersialisasi", "Otonomi penuh dan federalisme"], "ans": 1, "exp": "Asas rekognisi (pengakuan hak asal-usul) dan subsidiaritas (penetapan kewenangan berskala lokal dan pengambilan keputusan secara lokal) merupakan ruh utama UU Desa."}, {"id": 64, "cat": "Teknis", "q": "Kedudukan Pendamping Lokal Desa (PLD) dalam struktur Tenaga Pendamping Profesional (TPP) bertugas mendampingi desa pada tingkat...", "opts": ["Provinsi", "Kabupaten/Kota", "Kecamatan (mendampingi 1 sampai 4 desa)", "Kementerian pusat", "Dusun dan RT/RW secara eksklusif"], "ans": 2, "exp": "Pendamping Lokal Desa (PLD) berkedudukan di tingkat kecamatan dan bertugas mendampingi 1 hingga 4 desa dalam penyelenggaraan pembangunan dan pemberdayaan masyarakat desa."}, {"id": 65, "cat": "Teknis", "q": "Peran utama Pendamping Lokal Desa (PLD) dalam mendampingi pemerintah desa dan masyarakat adalah sebagai...", "opts": ["Pengambil keputusan tertinggi dalam Musyawarah Desa", "Fasilitator, edukator, dinamisator, dan katalisator pemberdayaan masyarakat desa", "Pengelola langsung rekening kas desa dan pelaksana proyek", "Auditor eksternal yang berwenang menjatuhkan sanksi hukum", "Pengganti fungsi Badan Permusyawaratan Desa (BPD)"], "ans": 1, "exp": "Pendamping tidak boleh mengambil alih kewenangan desa; perannya adalah fasilitasi, edukasi, advokasi, dan penguatan kapasitas masyarakat serta pemerintahan desa."}, {"id": 66, "cat": "Teknis", "q": "Forum permusyawaratan yang diikuti oleh Badan Permusyawaratan Desa (BPD), Pemerintah Desa, dan unsur masyarakat Desa untuk memusyawarahkan hal yang bersifat strategis dalam penyelenggaraan Pemerintahan Desa disebut...", "opts": ["Musrenbangdes", "Musyawarah Desa (Musdes)", "Rapat Dusun", "Lokakarya Kecamatan", "Rapat Kerja Perangkat Desa"], "ans": 1, "exp": "Musyawarah Desa (Musdes) diselenggarakan oleh BPD yang difasilitasi Pemerintah Desa untuk menyepakati hal-hal strategis desa."}, {"id": 67, "cat": "Teknis", "q": "Pihak yang berwenang menyelenggarakan Musyawarah Desa (Musdes) sesuai ketentuan peraturan perundang-undangan adalah...", "opts": ["Kepala Desa", "Badan Permusyawaratan Desa (BPD)", "Camat", "Pendamping Lokal Desa", "Ketua LPMD"], "ans": 1, "exp": "Sesuai UU Desa dan Permendesa tentang Musyawarah Desa, penyelenggara Musdes adalah BPD yang difasilitasi oleh Pemerintah Desa."}, {"id": 68, "cat": "Teknis", "q": "Berikut ini yang merupakan hal bersifat strategis yang wajib diputuskan melalui Musyawarah Desa (Musdes), KECUALI...", "opts": ["Penataan Desa dan perencanaan Desa", "Kerja sama Desa dan rencana investasi yang masuk ke Desa", "Pembentukan BUM Desa", "Penambahan dan pelepasan Aset Desa", "Penunjukan langsung penyedia alat tulis kantor rutin harian"], "ans": 4, "exp": "Hal strategis meliputi penataan desa, perencanaan desa, kerja sama desa, investasi masuk desa, pembentukan BUMDes, penambahan/pelepasan aset desa, dan kejadian luar biasa."}, {"id": 69, "cat": "Teknis", "q": "Dokumen Rencana Pembangunan Jangka Menengah Desa (RPJMDes) disusun untuk jangka waktu selama...", "opts": ["5 tahun", "6 tahun", "8 tahun", "10 tahun", "1 tahun"], "ans": 2, "exp": "Menyesuaikan perubahan masa jabatan Kepala Desa dalam UU No. 3 Tahun 2024, RPJMDes ditetapkan untuk jangka waktu 8 (delapan) tahun."}, {"id": 70, "cat": "Teknis", "q": "RPJMDes wajib ditetapkan dengan Peraturan Desa paling lambat berapa lama sejak tanggal pelantikan Kepala Desa?", "opts": ["1 bulan", "2 bulan", "3 bulan", "6 bulan", "12 bulan"], "ans": 2, "exp": "RPJMDes ditetapkan dalam jangka waktu paling lama 3 (tiga) bulan terhitung sejak pelantikan Kepala Desa."}, {"id": 71, "cat": "Teknis", "q": "Dokumen perencanaan tahunan desa yang merupakan penjabaran dari RPJMDes dan menjadi dasar penyusunan APBDes adalah...", "opts": ["DU-RKPDes", "RKPDes (Rencana Kerja Pemerintah Desa)", "LPPD", "LKPPD", "Perdes Tata Ruang"], "ans": 1, "exp": "RKPDes merupakan penjabaran RPJMDes untuk jangka waktu 1 tahun dan menjadi dasar penyusunan RAPBDes/APBDes."}, {"id": 72, "cat": "Teknis", "q": "Penyusunan RKPDes mulai dilakukan oleh Pemerintah Desa pada bulan Juli tahun berjalan dan ditetapkan dengan Peraturan Desa paling lambat pada akhir bulan...", "opts": ["Agustus", "September", "Oktober", "November", "Desember"], "ans": 1, "exp": "RKPDes disusun mulai bulan Juli tahun berjalan dan ditetapkan paling lambat akhir bulan September tahun berjalan."}, {"id": 73, "cat": "Teknis", "q": "Rancangan Peraturan Desa tentang APBDes disepakati bersama oleh Kepala Desa dan BPD paling lambat pada bulan Oktober, dan ditetapkan menjadi Peraturan Desa tentang APBDes paling lambat tanggal...", "opts": ["30 November tahun berjalan", "31 Desember tahun berjalan", "31 Januari tahun berikutnya", "28 Februari tahun berikutnya", "31 Maret tahun berikutnya"], "ans": 1, "exp": "Sesuai Permendagri No. 20 Tahun 2018 tentang Pengelolaan Keuangan Desa, APBDes ditetapkan paling lambat tanggal 31 Desember tahun anggaran sebelumnya."}, {"id": 74, "cat": "Teknis", "q": "Pemegang Kekuasaan Pengelolaan Keuangan Desa (PKPKD) dalam struktur pemerintahan desa adalah...", "opts": ["Sekretaris Desa", "Kepala Desa", "Kaur Keuangan", "Ketua BPD", "Kasi Kesejahteraan"], "ans": 1, "exp": "Kepala Desa adalah Pemegang Kekuasaan Pengelolaan Keuangan Desa (PKPKD) yang dalam pelaksanaannya dibantu oleh PPKD (Sekretaris Desa, Kaur, dan Kasi)."}, {"id": 75, "cat": "Teknis", "q": "Dalam struktur Pelaksana Pengelolaan Keuangan Desa (PPKD) menurut Permendagri Nomor 20 Tahun 2018, siapakah yang bertindak sebagai koordinator PPKD?", "opts": ["Kaur Keuangan", "Sekretaris Desa", "Kasi Pemerintahan", "Kepala Dusun", "Ketua Tim Pelaksana Kegiatan"], "ans": 1, "exp": "Sekretaris Desa bertindak sebagai koordinator PPKD yang bertugas memverifikasi RKA, DPA, dan SPP."}, {"id": 76, "cat": "Teknis", "q": "Klasifikasi belanja desa dalam struktur APBDes menurut Permendagri Nomor 20 Tahun 2018 terdiri atas 5 bidang, yaitu...", "opts": ["Penyelenggaraan Pemerintahan Desa, Pelaksanaan Pembangunan Desa, Pembinaan Kemasyarakatan Desa, Pemberdayaan Masyarakat Desa, dan Penanggulangan Bencana/Keadaan Darurat/Mendesak Desa", "Pendidikan, Kesehatan, Infrastruktur, Pertanian, dan Pariwisata", "Belanja Pegawai, Belanja Modal, Belanja Barang, Belanja Hibah, dan Belanja Tak Terduga", "Pemerintahan, Keamanan, Sosial, Budaya, dan Lingkungan Hidup", "Perencanaan, Pelaksanaan, Penatausahaan, Pelaporan, dan Pertanggungjawaban"], "ans": 0, "exp": "Lima bidang belanja APBDes adalah: (1) Penyelenggaraan Pemerintahan Desa, (2) Pelaksanaan Pembangunan Desa, (3) Pembinaan Kemasyarakatan Desa, (4) Pemberdayaan Masyarakat Desa, dan (5) Penanggulangan Bencana, Keadaan Darurat dan Mendesak Desa."}, {"id": 77, "cat": "Teknis", "q": "Sistem aplikasi resmi yang dikembangkan oleh BPKP bersama Kementerian Dalam Negeri untuk membantu pemerintah desa dalam perencanaan, penganggaran, penatausahaan, dan pelaporan keuangan desa adalah...", "opts": ["SIPD", "Siskeudes (Sistem Keuangan Desa)", "OM-SPAN", "e-HDW", "SAIBA"], "ans": 1, "exp": "Siskeudes (Sistem Keuangan Desa) digunakan oleh pemerintah desa untuk tata kelola keuangan APBDes secara terintegrasi."}, {"id": 78, "cat": "Teknis", "q": "Dana yang bersumber dari Anggaran Pendapatan dan Belanja Negara (APBN) yang diperuntukkan bagi Desa yang ditransfer melalui APBD Kabupaten/Kota dan digunakan untuk membiayai penyelenggaraan pemerintahan, pelaksanaan pembangunan, pembinaan kemasyarakatan, dan pemberdayaan masyarakat disebut...", "opts": ["Alokasi Dana Desa (ADD)", "Dana Desa (DD)", "Bagi Hasil Pajak dan Retribusi Daerah (BHPRD)", "Bantuan Keuangan Provinsi", "Pendapatan Asli Desa (PADes)"], "ans": 1, "exp": "Dana Desa (DD) bersumber dari APBN, sedangkan Alokasi Dana Desa (ADD) bersumber dari APBD Kabupaten/Kota minimal 10% dari dana perimbangan setelah dikurangi DAK."}, {"id": 79, "cat": "Teknis", "q": "Salah satu prinsip utama pelaksanaan kegiatan pembangunan infrastruktur desa melalui pola Padat Karya Tunai Desa (PKTD) adalah...", "opts": ["Dikerjakan sepenuhnya oleh kontraktor pihak ketiga dari luar desa", "Mengutamakan pemanfaatan tenaga kerja warga desa setempat (penganggur, setengah penganggur, keluarga miskin) dengan upah dibayar harian atau mingguan secara langsung", "Menggunakan alat berat modern secara penuh tanpa tenaga manusia", "Upah pekerja dibayarkan di akhir tahun anggaran setelah proyek selesai", "Bahan baku seluruhnya diimpor dari luar provinsi"], "ans": 1, "exp": "PKTD wajib dilaksanakan secara swakelola dengan memberdayakan tenaga kerja lokal desa serta pembayaran upah secara langsung (harian/mingguan) untuk menjaga daya beli masyarakat."}, {"id": 80, "cat": "Teknis", "q": "Dalam penyusunan Rencana Anggaran Biaya (RAB) kegiatan Padat Karya Tunai Desa (PKTD), komponen biaya upah tenaga kerja diarahkan paling sedikit sebesar...", "opts": ["10% dari total nilai kegiatan", "20% dari total nilai kegiatan", "30% dari total nilai kegiatan", "50% dari total nilai kegiatan", "75% dari total nilai kegiatan"], "ans": 3, "exp": "Dalam pedoman PKTD Kemendesa PDTT, porsi upah tenaga kerja pada kegiatan PKTD didorong minimal 50% dari total biaya kegiatan."}, {"id": 81, "cat": "Teknis", "q": "Penetapan Keluarga Penerima Manfaat (KPM) Bantuan Langsung Tunai (BLT) Dana Desa dilakukan secara transparan melalui forum...", "opts": ["Keputusan sepihak Kepala Desa", "Musyawarah Desa Khusus (Musdessus) validasi dan penetapan KPM BLT Dana Desa", "Rapat tertutup perangkat desa dan pendamping", "Penunjukan oleh ketua RT tanpa verifikasi", "Undian berhadiah di balai desa"], "ans": 1, "exp": "Daftar KPM BLT Dana Desa wajib dibahas, divalidasi, dan disepakati dalam Musyawarah Desa Khusus (Musdessus) yang dituangkan dalam Berita Acara."}, {"id": 82, "cat": "Teknis", "q": "Prioritas sasaran utama penerima Bantuan Langsung Tunai (BLT) Dana Desa difokuskan pada keluarga...", "opts": ["Keluarga perangkat desa yang berpenghasilan tetap", "Keluarga miskin ekstrem yang berdomisili di desa bersangkutan dan belum menerima bantuan sosial rutin sejenis", "Seluruh kepala keluarga di desa secara merata", "Keluarga pengusaha pemilik BUMDes", "Warga pendatang yang belum memiliki identitas kependudukan"], "ans": 1, "exp": "BLT Dana Desa diprioritaskan bagi keluarga miskin ekstrem (terutama yang tercatat dalam data kemiskinan ekstrem/P3KE/DTKS serta lansia tunggal/disabilitas/penyakit kronis)."}, {"id": 83, "cat": "Teknis", "q": "Kader desa yang bertugas membantu pemerintah desa dalam memfasilitasi pemantauan layanan konvergensi pencegahan stunting (5 paket layanan sasaran rumah tangga 1.000 HPK) disebut...", "opts": ["Kader Posyandu Lansia", "Kader Pembangunan Manusia (KPM)", "Karang Taruna", "Linmas Desa", "Kader Bela Negara"], "ans": 1, "exp": "Kader Pembangunan Manusia (KPM) bertugas memantau 5 paket layanan konvergensi stunting pada sasaran ibu hamil dan anak usia 0–23 bulan (1.000 HPK)."}, {"id": 84, "cat": "Teknis", "q": "Aplikasi berbasis digital yang digunakan oleh Kader Pembangunan Manusia (KPM) untuk mencatat, memantau, dan melaporkan layanan konvergensi stunting di desa adalah...", "opts": ["Siskeudes", "e-HDW (electronic Human Development Worker)", "Prodeskel", "Epdeskel", "SIPBM"], "ans": 1, "exp": "Aplikasi e-HDW digunakan oleh KPM untuk pendataan sasaran 1.000 HPK dan pemantauan capaian konvergensi pencegahan stunting di desa."}, {"id": 85, "cat": "Teknis", "q": "Berdasarkan Peraturan Pemerintah Nomor 11 Tahun 2021, kedudukan Badan Usaha Milik Desa (BUM Desa) adalah sebagai...", "opts": ["Lembaga swadaya masyarakat non-profit", "Badan hukum yang didirikan oleh desa dan/atau bersama desa-desa guna mengelola usaha, memanfaatkan aset, mengembangkan investasi dan produktivitas, menyediakan jasa pelayanan, dan/atau menyediakan jenis usaha lainnya untuk sebesar-besarnya kesejahteraan masyarakat Desa", "Cabang perusahaan daerah milik kabupaten", "Koperasi simpan pinjam milik perangkat desa", "Unit pelaksana teknis dinas kecamatan"], "ans": 1, "exp": "PP No. 11 Tahun 2021 menegaskan status BUM Desa/BUM Desa Bersama sebagai badan hukum yang memperoleh pengesahan dari Kemenkumham."}, {"id": 86, "cat": "Teknis", "q": "Organ tertinggi dalam struktur organisasi BUM Desa menurut PP Nomor 11 Tahun 2021 adalah...", "opts": ["Direktur BUM Desa", "Penasihat BUM Desa", "Musyawarah Desa / Musyawarah Antar Desa", "Pengawas BUM Desa", "Bendahara BUM Desa"], "ans": 2, "exp": "Perangkat organisasi BUM Desa terdiri atas Musyawarah Desa (sebagai pemegang kekuasaan tertinggi), Penasihat, Pelaksana Operasional, dan Pengawas."}, {"id": 87, "cat": "Teknis", "q": "Jabatan Penasihat dalam struktur organisasi BUM Desa dijabat secara ex-officio oleh...", "opts": ["Ketua BPD", "Kepala Desa", "Sekretaris Desa", "Camat", "Pendamping Lokal Desa"], "ans": 1, "exp": "Sesuai PP No. 11 Tahun 2021, Penasihat BUM Desa dijabat secara ex-officio oleh Kepala Desa."}, {"id": 88, "cat": "Teknis", "q": "Tujuan ke-18 dalam SDGs Desa yang menjadi pembeda dan kekhasan pembangunan berkelanjutan berbasis kearifan lokal Indonesia adalah...", "opts": ["Desa Tanpa Kemiskinan", "Desa Tanpa Kelaparan", "Kelembagaan Desa Dinamis dan Budaya Desa Adaptif", "Desa Peduli Lingkungan Laut", "Kemitraan untuk Pembangunan Desa"], "ans": 2, "exp": "SDGs Desa menambahkan tujuan ke-18 yaitu 'Kelembagaan Desa Dinamis dan Budaya Desa Adaptif' di luar 17 tujuan SDGs global."}, {"id": 89, "cat": "Teknis", "q": "Dalam pendataan SDGs Desa, pengumpulan data dilakukan pada empat level sekaligus yang meliputi...", "opts": ["Level Provinsi, Kabupaten, Kecamatan, dan Dusun", "Level Desa, Rukun Tetangga (RT), Keluarga, dan Individu", "Level Kepala Desa, Perangkat Desa, BPD, dan LPMD", "Level BUMDes, Koperasi, UMKM, dan Pasar Desa", "Level Pendidikan, Kesehatan, Ekonomi, dan Infrastruktur"], "ans": 1, "exp": "Pendataan SDGs Desa mencakup 4 instrumen kuesioner: survei Desa, survei RT, survei Keluarga, dan survei Individu (by name by address)."}, {"id": 90, "cat": "Teknis", "q": "Instrumen pengukuran status perkembangan kemandirian desa yang menggantikan/menyempurnakan Indeks Desa Membangun (IDM) untuk menyelaraskan perencanaan pembangunan desa nasional adalah...", "opts": ["Indeks Pembangunan Manusia (IPM)", "Indeks Desa", "Indeks Gini Desa", "Indeks Kepuasan Masyarakat", "Indeks Reformasi Birokrasi"], "ans": 1, "exp": "Indeks Desa merupakan instrumen pengukuran perkembangan desa yang mengintegrasikan berbagai dimensi pelayanan dasar, sosial, ekonomi, lingkungan, aksesibilitas, dan tata kelola pemerintahan desa."}, {"id": 91, "cat": "Teknis", "q": "Dalam pengadaan barang/jasa di desa yang dikerjakan secara swakelola, tim yang dibentuk Kepala Desa dari unsur perangkat desa dan unsur masyarakat untuk melaksanakan kegiatan pengadaan adalah...", "opts": ["Panitia Pemilihan Kepala Desa", "Tim Pelaksana Kegiatan (TPK)", "Badan Pengawas BUMDes", "Tim Perumus RPJMDes", "Tim Verifikasi APBDes"], "ans": 1, "exp": "Sesuai Perka LKPP No. 12 Tahun 2019 tentang Pedoman Tata Cara Pengadaan Barang/Jasa di Desa, TPK bertugas melaksanakan pengadaan barang/jasa secara swakelola."}, {"id": 92, "cat": "Teknis", "q": "Kerja sama antar-desa (misalnya untuk pengelolaan pasar kawasan, wisata desa, atau irigasi lintas desa) dituangkan dalam dokumen kesepakatan bersama dan dijalankan melalui lembaga...", "opts": ["Badan Kerja Sama Antar-Desa (BKAD)", "Forum Camat Se-Kabupaten", "Asosiasi Perangkat Desa Provinsi", "Kelompok Tani Nelayan Andalan", "Tim Penggerak PKK Kecamatan"], "ans": 0, "exp": "Kerja sama antar-desa dilaksanakan oleh Badan Kerja Sama Antar-Desa (BKAD) yang dibentuk berdasarkan kesepakatan antar-desa melalui Musyawarah Antar-Desa (MAD)."}, {"id": 93, "cat": "Teknis", "q": "Sumber-sumber Pendapatan Desa menurut Pasal 72 UU Nomor 6 Tahun 2014 meliputi hal-hal berikut ini, KECUALI...", "opts": ["Pendapatan Asli Desa (PADes)", "Alokasi Anggaran Pendapatan dan Belanja Negara (Dana Desa)", "Bagian dari hasil pajak daerah dan retribusi daerah Kabupaten/Kota", "Alokasi Dana Desa (ADD) dan bantuan keuangan dari APBD Provinsi/Kabupaten/Kota", "Pinjaman komersial luar negeri langsung oleh Kepala Desa"], "ans": 4, "exp": "Pinjaman komersial luar negeri langsung oleh Kepala Desa bukan merupakan sumber pendapatan desa yang sah menurut UU Desa."}, {"id": 94, "cat": "Teknis", "q": "Besaran Alokasi Dana Desa (ADD) yang wajib dianggarkan oleh Pemerintah Kabupaten/Kota dalam APBD setiap tahun paling sedikit adalah...", "opts": ["5% dari dana perimbangan yang diterima Kabupaten/Kota", "10% dari dana perimbangan yang diterima Kabupaten/Kota dalam APBD setelah dikurangi Dana Alokasi Khusus (DAK)", "15% dari total APBD Kabupaten/Kota", "20% dari Pendapatan Asli Daerah Kabupaten/Kota", "25% dari Dana Bagi Hasil"], "ans": 1, "exp": "Pasal 72 Ayat (4) UU Desa mengatur bahwa ADD paling sedikit 10% dari dana perimbangan yang diterima Kabupaten/Kota dalam APBD setelah dikurangi DAK."}, {"id": 95, "cat": "Teknis", "q": "Kewajiban pelaporan aktivitas harian pendampingan yang diinput oleh setiap Tenaga Pendamping Profesional (termasuk PLD) sebagai bentuk akuntabilitas kinerja disebut...", "opts": ["Laporan Keterangan Pertanggungjawaban (LKPJ)", "Daily Report Pendamping (DRP)", "Surat Pertanggungjawaban Mutlak (SPTJM)", "Berita Acara Serah Terima (BAST)", "Laporan Hasil Pemeriksaan (LHP)"], "ans": 1, "exp": "Tenaga Pendamping Profesional (TPP) wajib menginput aktivitas harian pendampingan beserta bukti dukungnya ke dalam aplikasi Daily Report Pendamping (DRP)."}, {"id": 96, "cat": "Teknis", "q": "Jika terjadi sengketa atau perbedaan pendapat yang tajam antar-kelompok warga dalam Musyawarah Desa terkait lokasi pembangunan infrastruktur, sikap profesional yang harus diambil Pendamping Lokal Desa adalah...", "opts": ["Memihak kelompok yang paling dekat dengan Kepala Desa", "Memutuskan sendiri lokasi pembangunan agar rapat cepat selesai", "Memfasilitasi dialog secara netral, mengajak peserta meninjau ulang kriteria prioritas dalam RPJMDes/RKPDes dan asas kemanfaatan umum, serta mendorong kesepakatan mufakat", "Meninggalkan ruangan rapat tanpa memberikan solusi", "Melaporkan warga yang berbeda pendapat kepada aparat penegak hukum"], "ans": 2, "exp": "Pendamping harus bersikap imparsial (netral), memfasilitasi komunikasi konstruktif berbasis data dan regulasi perencanaan agar musyawarah mencapai mufakat."}, {"id": 97, "cat": "Teknis", "q": "Salah satu larangan tegas dalam Kode Etik Tenaga Pendamping Profesional (TPP) Kementerian Desa adalah...", "opts": ["Memberikan pelatihan kapasitas kepada kader desa", "Menghadiri Musyawarah Desa sebagai narasumber", "Menjadi pengurus partai politik atau terlibat dalam politik praktis serta menyalahgunakan posisi untuk keuntungan pribadi/kelompok", "Berkoordinasi dengan Tenaga Ahli Pemberdayaan Masyarakat (TAPM) Kabupaten", "Membantu desa memahami aplikasi pelaporan dana desa"], "ans": 2, "exp": "TPP dilarang keras menjadi pengurus partai politik, berpolitik praktis, melakukan pungutan liar, maupun menjadi pemasok/kontraktor kegiatan desa."}, {"id": 98, "cat": "Teknis", "q": "Bentuk transparansi dan akuntabilitas pengelolaan APBDes yang wajib dilakukan Pemerintah Desa kepada seluruh masyarakat desa adalah...", "opts": ["Menyimpan dokumen APBDes di brankas tertutup tanpa boleh diketahui warga", "Memasang baliho/infografis APBDes dan realisasi pelaksanaan APBDes di tempat strategis yang mudah diakses publik serta menyampaikannya dalam Musdes", "Hanya melaporkan keuangan desa kepada pendamping desa", "Membagikan fotokopi kuitansi kepada seluruh warga setiap hari", "Menyerahkan seluruh dokumen asli ke kecamatan"], "ans": 1, "exp": "Pemerintah desa wajib mempublikasikan APBDes dan laporan realisasinya melalui media informasi yang mudah diakses masyarakat (baliho infografis, papan pengumuman, sistem informasi desa)."}, {"id": 99, "cat": "Teknis", "q": "Pemberdayaan masyarakat desa melalui pendekatan Participatory Rural Appraisal (PRA) menekankan pada...", "opts": ["Perencanaan pembangunan yang sepenuhnya dirancang konsultan dari pusat", "Pelibatan aktif masyarakat desa untuk mengenali potensi, masalah, kebutuhan, dan merumuskan solusi pembangunan desanya sendiri", "Pengumpulan pajak desa secara paksa", "Pembangunan fisik berskala besar tanpa partisipasi warga", "Pengalihan aset desa kepada investor swasta"], "ans": 1, "exp": "PRA (Pengkajian Desa Secara Partisipatif) menempatkan masyarakat desa sebagai subjek utama yang menganalisis kondisi dan merencanakan pembangunan desanya."}, {"id": 100, "cat": "Teknis", "q": "Ketika menemukan indikasi ketidaksesuaian antara RAB kegiatan pembangunan desa dengan spesifikasi teknis di lapangan saat monitoring, langkah awal yang paling tepat dilakukan Pendamping Lokal Desa adalah...", "opts": ["Langsung menyebarkan tuduhan korupsi di media sosial", "Melakukan klarifikasi dan edukasi teknis kepada TPK dan Pemerintah Desa berdasarkan dokumen RAB/gambar rencana serta berkoordinasi secara berjenjang dengan Pendamping Desa (PD) dan TAPM", "Membiarkan saja karena bukan tugas pendamping", "Meminta imbalan agar temuan tersebut tidak dilaporkan", "Menghentikan paksa seluruh aktivitas pemerintahan desa"], "ans": 1, "exp": "Pendamping melakukan fungsi pendampingan preventif dan korektif melalui dialog/klarifikasi teknis dengan TPK dan Pemdes serta koordinasi berjenjang dengan PD dan TAPM Kabupaten."}];
+    const STORAGE_KEY = 'cat_pld_2027_session_v1';
+    const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+    let state = {
+      participant: null,
+      questions: [],
+      answers: {},
+      doubts: {},
+      currentIndex: 0,
+      remainingSeconds: 90 * 60,
+      startTime: null,
+      finished: false
+    };
+
+    let timerInterval = null;
+
+    // Cek parameter URL ?sesi=
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const sesiParam = params.get('sesi');
+      if (sesiParam) {
+        document.getElementById('inputSesi').value = sesiParam;
+      }
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && !parsed.finished && parsed.questions && parsed.questions.length === 100) {
+            const mins = Math.floor(parsed.remainingSeconds / 60);
+            document.getElementById('resumeBanner').style.display = 'block';
+            document.getElementById('resumeInfo').textContent =
+              `Peserta: ${parsed.participant.nama} | Sisa Waktu: ${mins} menit | Terjawab: ${Object.keys(parsed.answers).length}/100 soal`;
+          }
+        } catch (e) {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      }
+    });
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildExamQuestions(shuffleQ, shuffleOpt) {
+      let tka = RAW_QUESTIONS.filter(q => q.cat === 'TKA');
+      let twk = RAW_QUESTIONS.filter(q => q.cat === 'TWK');
+      let teknis = RAW_QUESTIONS.filter(q => q.cat === 'Teknis');
+
+      if (shuffleQ) {
+        tka = shuffleArray(tka);
+        twk = shuffleArray(twk);
+        teknis = shuffleArray(teknis);
+      }
+
+      const combined = [...tka, ...twk, ...teknis];
+      return combined.map((item, idx) => {
+        let optionObjs = item.opts.map((text, optIdx) => ({
+          text,
+          isCorrect: optIdx === item.ans
+        }));
+        if (shuffleOpt) {
+          optionObjs = shuffleArray(optionObjs);
+        }
+        const newAnsIndex = optionObjs.findIndex(o => o.isCorrect);
+        return {
+          num: idx + 1,
+          origId: item.id,
+          cat: item.cat,
+          q: item.q,
+          opts: optionObjs.map(o => o.text),
+          ans: newAnsIndex,
+          exp: item.exp
+        };
+      });
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function clearSavedExam() {
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('resumeBanner').style.display = 'none';
+    }
+
+    function resumeSavedExam() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (!saved) return;
+      state = saved;
+      launchExamUI();
+    }
+
+    function startExam(e) {
+      e.preventDefault();
+      const nama = document.getElementById('inputNama').value.trim();
+      const noPeserta = document.getElementById('inputNoPeserta').value.trim() || 'PLD-2027-UMUM';
+      const wilayah = document.getElementById('inputWilayah').value.trim() || 'Indonesia';
+      const sesi = document.getElementById('inputSesi').value.trim() || 'TRYOUT-PLD-2027';
+      const shuffleQ = document.getElementById('chkShuffleQ').checked;
+      const shuffleOpt = document.getElementById('chkShuffleOpt').checked;
+
+      state = {
+        participant: { nama, noPeserta, wilayah, sesi },
+        questions: buildExamQuestions(shuffleQ, shuffleOpt),
+        answers: {},
+        doubts: {},
+        currentIndex: 0,
+        remainingSeconds: 90 * 60,
+        startTime: Date.now(),
+        finished: false
+      };
+      saveState();
+      launchExamUI();
+    }
+
+    function launchExamUI() {
+      document.getElementById('startScreen').style.display = 'none';
+      document.getElementById('resultScreen').classList.remove('active');
+      document.getElementById('examScreen').classList.add('active');
+      document.getElementById('timerBox').classList.add('active');
+      document.getElementById('participantLabel').textContent = state.participant.nama;
+
+      renderNavGrid();
+      renderQuestion(state.currentIndex);
+      startTimer();
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        state.remainingSeconds--;
+        saveState();
+        updateTimerDisplay();
+        if (state.remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          submitExam(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const sec = Math.max(0, state.remainingSeconds);
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+      const box = document.getElementById('timerBox');
+      if (sec <= 300) {
+        box.classList.add('warning');
+      } else {
+        box.classList.remove('warning');
+      }
+    }
+
+    function renderQuestion(index) {
+      state.currentIndex = index;
+      const qObj = state.questions[index];
+      document.getElementById('qNumberDisplay').textContent = qObj.num;
+      const catNames = {
+        'TKA': 'Tes Kemampuan Akademik (TKA)',
+        'TWK': 'Tes Wawasan Kebangsaan (TWK)',
+        'Teknis': 'Teknis Pendampingan Desa'
+      };
+      document.getElementById('qCategoryBadge').textContent = catNames[qObj.cat] || qObj.cat;
+      document.getElementById('qText').innerHTML = qObj.q;
+
+      const container = document.getElementById('optionsContainer');
+      container.innerHTML = '';
+      const selectedOpt = state.answers[index];
+
+      qObj.opts.forEach((optText, optIdx) => {
+        const div = document.createElement('div');
+        div.className = 'option-item' + (selectedOpt === optIdx ? ' selected' : '');
+        div.onclick = () => selectOption(optIdx);
+        div.innerHTML = `
+          <div class="opt-letter">${LETTERS[optIdx]}</div>
+          <div style="padding-top:3px;">${optText}</div>
+        `;
+        container.appendChild(div);
+      });
+
+      document.getElementById('btnPrev').disabled = (index === 0);
+      document.getElementById('btnNext').textContent = (index === 99) ? 'Simpan Jawaban' : 'Simpan & Lanjutkan →';
+
+      const isDoubt = !!state.doubts[index];
+      const btnDoubt = document.getElementById('btnDoubt');
+      btnDoubt.style.outline = isDoubt ? '2.5px solid #0f172a' : 'none';
+
+      updateNavHighlights();
+      saveState();
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([document.getElementById('qText'), container]).catch(() => {});
+      }
+    }
+
+    function selectOption(optIdx) {
+      state.answers[state.currentIndex] = optIdx;
+      renderQuestion(state.currentIndex);
+    }
+
+    function toggleDoubt() {
+      const idx = state.currentIndex;
+      if (state.doubts[idx]) {
+        delete state.doubts[idx];
+      } else {
+        state.doubts[idx] = true;
+      }
+      renderQuestion(idx);
+    }
+
+    function navigateQuestion(step) {
+      const nextIdx = state.currentIndex + step;
+      if (nextIdx >= 0 && nextIdx < 100) {
+        renderQuestion(nextIdx);
+      }
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById('numGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i < 100; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'num-btn';
+        btn.id = `nav-btn-${i}`;
+        btn.textContent = i + 1;
+        btn.onclick = () => renderQuestion(i);
+        grid.appendChild(btn);
+      }
+      updateNavHighlights();
+    }
+
+    function updateNavHighlights() {
+      let answeredCount = 0;
+      let doubtCount = 0;
+
+      for (let i = 0; i < 100; i++) {
+        const btn = document.getElementById(`nav-btn-${i}`);
+        if (!btn) continue;
+        btn.className = 'num-btn';
+        const hasAns = state.answers[i] !== undefined;
+        const isDoubt = !!state.doubts[i];
+
+        if (hasAns) answeredCount++;
+        if (isDoubt) {
+          doubtCount++;
+          btn.classList.add('doubt');
+        } else if (hasAns) {
+          btn.classList.add('answered');
+        }
+
+        if (i === state.currentIndex) {
+          btn.classList.add('current');
+        }
+      }
+
+      document.getElementById('statAnswered').textContent = answeredCount;
+      document.getElementById('statDoubt').textContent = doubtCount;
+      document.getElementById('statEmpty').textContent = 100 - answeredCount;
+    }
+
+    function openFinishModal() {
+      const answered = Object.keys(state.answers).length;
+      const doubts = Object.keys(state.doubts).length;
+      const empty = 100 - answered;
+      document.getElementById('finishSummaryText').innerHTML =
+        `Anda telah menjawab <strong>${answered}</strong> dari 100 soal (Belum dijawab: <strong>${empty}</strong>, Ragu-ragu: <strong>${doubts}</strong>).<br><br>Apakah Anda yakin ingin mengakhiri ujian dan melihat hasil penilaian?`;
+      document.getElementById('finishModal').classList.add('open');
+    }
+
+    function closeFinishModal() {
+      document.getElementById('finishModal').classList.remove('open');
+    }
+
+    function submitExam(autoTimeout = false) {
+      closeFinishModal();
+      if (timerInterval) clearInterval(timerInterval);
+      state.finished = true;
+      saveState();
+
+      document.getElementById('examScreen').classList.remove('active');
+      document.getElementById('timerBox').classList.remove('active');
+      document.getElementById('resultScreen').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      calculateAndRenderResults(autoTimeout);
+    }
+
+    function calculateAndRenderResults(autoTimeout) {
+      let totalCorrect = 0;
+      let tkaCorrect = 0;
+      let twkCorrect = 0;
+      let teknisCorrect = 0;
+
+      state.questions.forEach((qObj, idx) => {
+        const userAns = state.answers[idx];
+        const isRight = (userAns !== undefined && userAns === qObj.ans);
+        if (isRight) {
+          totalCorrect++;
+          if (qObj.cat === 'TKA') tkaCorrect++;
+          else if (qObj.cat === 'TWK') twkCorrect++;
+          else if (qObj.cat === 'Teknis') teknisCorrect++;
+        }
+      });
+
+      const usedSeconds = (90 * 60) - Math.max(0, state.remainingSeconds);
+      const usedMin = Math.floor(usedSeconds / 60);
+      const usedSec = usedSeconds % 60;
+
+      document.getElementById('resParticipantName').textContent = state.participant.nama;
+      document.getElementById('resParticipantMeta').textContent =
+        `No. Peserta: ${state.participant.noPeserta} | Wilayah: ${state.participant.wilayah} | Sesi: ${state.participant.sesi}`;
+      document.getElementById('resDuration').textContent =
+        (autoTimeout ? 'Waktu habis otomatis — ' : '') + `Durasi pengerjaan: ${usedMin} menit ${usedSec} detik`;
+
+      document.getElementById('resTotalScore').textContent = `${totalCorrect} / 100`;
+
+      let pred = 'Perlu Peningkatan Belajar';
+      if (totalCorrect >= 85) pred = 'Sangat Kompetitif (Siap Lolos CAT)';
+      else if (totalCorrect >= 70) pred = 'Kompetitif (Baik)';
+      else if (totalCorrect >= 60) pred = 'Cukup Baik (Tingkatkan Latihan)';
+      document.getElementById('resPredicate').textContent = `Kategori: ${pred}`;
+
+      document.getElementById('scoreTKA').textContent = `${tkaCorrect} / 30`;
+      document.getElementById('pctTKA').textContent = `Akurasi: ${Math.round((tkaCorrect / 30) * 100)}%`;
+
+      document.getElementById('scoreTWK').textContent = `${twkCorrect} / 30`;
+      document.getElementById('pctTWK').textContent = `Akurasi: ${Math.round((twkCorrect / 30) * 100)}%`;
+
+      document.getElementById('scoreTeknis').textContent = `${teknisCorrect} / 40`;
+      document.getElementById('pctTeknis').textContent = `Akurasi: ${Math.round((teknisCorrect / 40) * 100)}%`;
+
+      state.summaryScores = { totalCorrect, tkaCorrect, twkCorrect, teknisCorrect };
+      renderReviewList('ALL');
+    }
+
+    function filterReview(mode, btnEl) {
+      document.querySelectorAll('.filter-bar .btn').forEach(b => b.classList.remove('active-filter'));
+      if (btnEl) btnEl.classList.add('active-filter');
+      renderReviewList(mode);
+    }
+
+    function renderReviewList(filterMode) {
+      const listEl = document.getElementById('reviewList');
+      listEl.innerHTML = '';
+
+      state.questions.forEach((qObj, idx) => {
+        const userAns = state.answers[idx];
+        const isCorrect = (userAns !== undefined && userAns === qObj.ans);
+
+        if (filterMode === 'WRONG' && isCorrect) return;
+        if (filterMode === 'CORRECT' && !isCorrect) return;
+        if (['TKA', 'TWK', 'Teknis'].includes(filterMode) && qObj.cat !== filterMode) return;
+
+        const userLabel = userAns !== undefined
+          ? `${LETTERS[userAns]}. ${qObj.opts[userAns]}`
+          : '<em>Tidak dijawab</em>';
+        const correctLabel = `${LETTERS[qObj.ans]}. ${qObj.opts[qObj.ans]}`;
+
+        const card = document.createElement('div');
+        card.className = `review-item ${isCorrect ? 'correct' : 'wrong'}`;
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+            <div>
+              <strong>Soal No. ${qObj.num}</strong>
+              <span class="cat-pill" style="margin-left:6px;">${qObj.cat}</span>
+            </div>
+            <span style="font-weight:700; font-size:0.84rem; color:${isCorrect ? 'var(--success)' : 'var(--danger)'};">
+              ${isCorrect ? '✓ BENAR (+1)' : '✕ SALAH / KOSONG (0)'}
+            </span>
+          </div>
+          <div style="margin-bottom:10px; font-size:0.96rem;">${qObj.q}</div>
+          <div style="font-size:0.88rem; margin-bottom:4px;">
+            <strong>Jawaban Anda:</strong> <span style="color:${isCorrect ? 'var(--success)' : 'var(--danger)'};">${userLabel}</span>
+          </div>
+          <div style="font-size:0.88rem;">
+            <strong>Kunci Jawaban:</strong> <span style="color:var(--success); font-weight:600;">${correctLabel}</span>
+          </div>
+          <div class="exp-box">
+            <strong>Pembahasan:</strong> ${qObj.exp}
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([listEl]).catch(() => {});
+      }
+    }
+
+    function exportCSV() {
+      const s = state.summaryScores || { totalCorrect: 0, tkaCorrect: 0, twkCorrect: 0, teknisCorrect: 0 };
+      const rows = [
+        ['Nama Peserta', 'Nomor Peserta', 'Wilayah', 'Kode Sesi', 'Skor Total', 'Skor TKA (30)', 'Skor TWK (30)', 'Skor Teknis (40)', 'Waktu Selesai'],
+        [
+          `"${state.participant.nama}"`,
+          `"${state.participant.noPeserta}"`,
+          `"${state.participant.wilayah}"`,
+          `"${state.participant.sesi}"`,
+          s.totalCorrect,
+          s.tkaCorrect,
+          s.twkCorrect,
+          s.teknisCorrect,
+          `"${new Date().toLocaleString('id-ID')}"`
+        ]
+      ];
+      const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(r => r.join(',')).join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `Hasil_CAT_PLD2027_${state.participant.nama.replace(/\s+/g, '_')}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function shareWhatsApp() {
+      const s = state.summaryScores || { totalCorrect: 0, tkaCorrect: 0, twkCorrect: 0, teknisCorrect: 0 };
+      const msg = `*HASIL SIMULASI CAT SELEKSI PLD 2027*%0A` +
+        `Nama: ${state.participant.nama}%0A` +
+        `Wilayah: ${state.participant.wilayah}%0A` +
+        `Sesi: ${state.participant.sesi}%0A%0A` +
+        `• TKA: ${s.tkaCorrect}/30%0A` +
+        `• TWK: ${s.twkCorrect}/30%0A` +
+        `• Teknis Pendampingan: ${s.teknisCorrect}/40%0A` +
+        `*TOTAL SKOR: ${s.totalCorrect} / 100*`;
+      window.open(`https://wa.me/?text=${msg}`, '_blank');
+    }
+
+    function restartTryout() {
+      clearSavedExam();
+      location.reload();
+    }
+  </script>
+</body>
+</html>
